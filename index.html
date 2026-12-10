@@ -79,6 +79,10 @@
   html.ios-fullscreen-bar #allSkillsModal {
     padding-top: max(calc(env(safe-area-inset-top, 0px) + 12px), 62px);
   }
+  html.ios-fullscreen-bar #faqModal .sheet-modal,
+  html.ios-fullscreen-bar #guideModal .sheet-modal {
+    padding-top: max(env(safe-area-inset-top, 0px), 52px);
+  }
 
   .header-row-1 {
     display: flex;
@@ -1908,7 +1912,7 @@
   }
   .hero-faq-pill-btn:hover { background: rgba(56, 189, 248, 0.14); border-color: #38bdf8; }
 
-  #faqModal { align-items: flex-start; }
+  #faqModal { align-items: flex-start; z-index: 2500; }
   #faqModal .sheet-modal {
     border-top: none;
     border-bottom: 2px solid var(--cyan);
