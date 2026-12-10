@@ -65,7 +65,7 @@
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     border-bottom: 1px solid rgba(245, 185, 66, 0.25);
-    padding: 8px 10px 8px;
+    padding: calc(env(safe-area-inset-top, 0px) + 8px) calc(env(safe-area-inset-right, 0px) + 10px) 8px calc(env(safe-area-inset-left, 0px) + 10px);
   }
 
   .header-row-1 {
@@ -2554,7 +2554,7 @@
   }
   #qrShareModal {
     align-items: flex-start;
-    padding-top: max(18px, env(safe-area-inset-top));
+    padding-top: calc(env(safe-area-inset-top, 0px) + 12px);
   }
   #qrShareModal .sheet-modal {
     max-width: 480px;
@@ -2797,7 +2797,7 @@
   }
   #handTrackerModal {
     align-items: flex-start;
-    padding-top: max(14px, env(safe-area-inset-top));
+    padding-top: calc(env(safe-area-inset-top, 0px) + 12px);
   }
   #handTrackerModal .sheet-modal {
     max-width: 780px;
@@ -3025,7 +3025,7 @@
   }
   #allSkillsModal {
     align-items: flex-start;
-    padding-top: max(14px, env(safe-area-inset-top));
+    padding-top: calc(env(safe-area-inset-top, 0px) + 12px);
   }
   #allSkillsModal .sheet-modal {
     max-width: 980px;
