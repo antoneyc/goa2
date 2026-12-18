@@ -65,7 +65,11 @@
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     border-bottom: 1px solid rgba(245, 185, 66, 0.25);
-    padding: calc(8px + env(safe-area-inset-top)) 10px 8px;
+    padding: calc(8px + env(safe-area-inset-top, 0px)) 10px 8px;
+  }
+
+  @media (display-mode: standalone) {
+    .top-header { padding-top: calc(8px + max(env(safe-area-inset-top, 0px), 50px)); }
   }
 
   .header-row-1 {
