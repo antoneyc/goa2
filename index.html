@@ -2373,6 +2373,9 @@
   .owned-note { font-size: 11px; color: var(--text-muted); margin-top: 5px; line-height: 1.5; }
   .f-pill.owned-pill { border-style: dashed; }
   .owned-flash { animation: ownedFlash 1.6s ease; border-radius: 8px; }
+  #ownedExpLabel, #ownedOnlyBtn { white-space: nowrap; flex: none; }
+  #ownedExpCard .setup-card-head { flex-wrap: wrap; row-gap: 5px; }
+  .setup-card .setup-label { white-space: nowrap; }
   @keyframes ownedFlash {
     0%, 100% { box-shadow: none; }
     25%, 65% { box-shadow: 0 0 0 2px var(--amber), 0 0 18px rgba(245, 185, 66, 0.55); }
@@ -4880,7 +4883,7 @@ const GOA2_DATA = {"icons":{"attack":"data:image/png;base64,iVBORw0KGgoAAAANSUhE
     if (ownedOnlyBtn) {
       const notConfigured = allExpansionsOwned();
       ownedOnlyBtn.textContent = notConfigured
-        ? `🎒 ${ownedOnlyLabel()}（先剔走冇買嘅盒）`
+        ? `🎒 ${ownedOnlyLabel()}（未設定）`
         : `🎒 ${ownedOnlyLabel()} (${ownedHeroCount()})`;
       ownedOnlyBtn.classList.toggle("active", state.ownedOnly && !notConfigured);
       ownedOnlyBtn.disabled = notConfigured;
