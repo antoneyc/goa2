@@ -3785,12 +3785,14 @@ const GOA2_DATA = {"icons":{"attack":"data:image/png;base64,iVBORw0KGgoAAAANSUhE
   const OWNED_ONLY_LABEL = { "zh-Hant": "只看擁有", "zh-Hans": "只看拥有", en: "Owned only", de: "Nur eigene", fr: "Possédées", pl: "Tylko moje", es: "Solo mías", pt: "Só minhas", ja: "所有のみ", ko: "보유만" };
   const OWNED_NOTE_LABEL = { "zh-Hant": "剔走冇買嘅盒，會自動開啟「只看擁有」：角色、技能、抽角池、自選同搜尋只顯示擁有擴充。已鎖定英雄不受影響。", "zh-Hans": "取消没有买的盒，会自动开启「只看拥有」：角色、技能、抽角池、自选和搜索只显示拥有扩充。已锁定英雄不受影响。", en: "Untick boxes you do not own and \u201cOwned only\u201d turns on: heroes, skills, draft pool, free pick and search show owned expansions only. Locked heroes are unaffected.", de: "Nicht besessene Boxen abwählen aktiviert \u201eNur eigene\u201c für Helden, Fähigkeiten, Draft-Pool, freie Wahl und Suche. Gesperrte Helden bleiben.", fr: "Décochez les boîtes non possédées pour activer le filtre partout : héros, compétences, pool, choix libre et recherche. Les héros verrouillés restent.", pl: "Odznacz nieposiadane pudełka, aby włączyć filtr wszędzie: bohaterowie, umiejętności, pula, wolny wybór i wyszukiwanie. Zablokowani bohaterowie zostają.", es: "Desmarca las cajas que no tienes y se activa el filtro en héroes, habilidades, pool, elección libre y búsqueda. Los héroes bloqueados no cambian.", pt: "Desmarque as caixas que não tem e o filtro liga em heróis, habilidades, pool, escolha livre e busca. Heróis bloqueados não mudam.", ja: "未所有のボックスを外すと「所有のみ」が有効になり、ヒーロー・スキル・プール・自由選択・検索に反映されます。ロック済みヒーローは影響を受けません。", ko: "보유하지 않은 박스를 해제하면 보유만 보기가 켜져 영웅, 스킬, 풀, 자유 선택, 검색에 적용됩니다. 잠긴 영웅은 영향받지 않습니다." };
   const OWNED_SETUP_LABEL = { "zh-Hant": "設定我的擴充", "zh-Hans": "设置我的扩充", en: "Set my expansions", de: "Meine Erweiterungen", fr: "Mes extensions", pl: "Moje dodatki", es: "Mis expansiones", pt: "Minhas expansões", ja: "所有拡張を設定", ko: "보유 확장 설정" };
+  const OWNED_HINT_LABEL = { "zh-Hant": "未設定", "zh-Hans": "未设置", en: "not set", de: "nicht eingestellt", fr: "non défini", pl: "nie ustawiono", es: "sin configurar", pt: "não definido", ja: "未設定", ko: "미설정" };
+  const OWNED_GOTO_TOAST = { "zh-Hant": "🎒 喺度剔走冇買嘅盒，之後全個 tool 只顯示你擁有嘅擴充", "zh-Hans": "🎒 在这里取消没有买的盒，之后整个 tool 只显示你拥有的扩充", en: "🎒 Untick the boxes you don't own here — the whole tool will then show only your expansions", de: "🎒 Hier nicht besessene Boxen abwählen — dann zeigt das Tool nur deine Erweiterungen", fr: "🎒 Décochez ici les boîtes non possédées — l'outil n'affichera que vos extensions", pl: "🎒 Odznacz tutaj nieposiadane pudełka — narzędzie pokaże tylko twoje dodatki", es: "🎒 Desmarca aquí las cajas que no tienes — la herramienta mostrará solo tus expansiones", pt: "🎒 Desmarque aqui as caixas que não tem — a ferramenta mostrará só as suas expansões", ja: "🎒 ここで未所有のボックスを外すと、ツール全体が所有拡張のみ表示になります", ko: "🎒 여기서 보유하지 않은 박스를 해제하면 도구 전체에 보유 확장만 표시됩니다" };
   function ownedOnlyLabel() { return OWNED_ONLY_LABEL[curLang()] || OWNED_ONLY_LABEL.en; }
   function allExpansionsOwned() { return EXP_ORDER.every(exp => state.ownedExps[exp]); }
   function gotoOwnedSetup() {
     closeHeroPicker();
     switchTab("draft");
-    showToast("🎒 喺度剔走冇買嘅盒，之後全個 tool 只顯示你擁有嘅擴充");
+    showToast(OWNED_GOTO_TOAST[curLang()] || OWNED_GOTO_TOAST.en);
     setTimeout(() => {
       const card = document.getElementById("ownedExpCard");
       if (card) {
@@ -4883,7 +4885,7 @@ const GOA2_DATA = {"icons":{"attack":"data:image/png;base64,iVBORw0KGgoAAAANSUhE
     if (ownedOnlyBtn) {
       const notConfigured = allExpansionsOwned();
       ownedOnlyBtn.textContent = notConfigured
-        ? `🎒 ${ownedOnlyLabel()}（未設定）`
+        ? `🎒 ${ownedOnlyLabel()} (${OWNED_HINT_LABEL[curLang()] || OWNED_HINT_LABEL.en})`
         : `🎒 ${ownedOnlyLabel()} (${ownedHeroCount()})`;
       ownedOnlyBtn.classList.toggle("active", state.ownedOnly && !notConfigured);
       ownedOnlyBtn.disabled = notConfigured;
@@ -8105,12 +8107,15 @@ const GOA2_QR_DECODE = (() => {
     const playerCount = pcMinus2 + 2;
     const choicesPerPlayer = chMinus1 + 1;
     if (playerCount < 2 || playerCount > 10 || choicesPerPlayer < 1 || choicesPerPlayer > 5 || compMask < 1 || compMask > 15) return null;
+    // 2/3-player games use 4 hero slots (see setPlayerCount); the encoder
+    // writes one entry per slot, so decode per slot, not per player.
+    const slotCount = playerCount <= 3 ? 4 : playerCount;
 
     const teams = [];
     if (stdTeams) {
-      for (let i = 0; i < playerCount; i++) teams.push(i % 2 === 0 ? "blue" : "red");
+      for (let i = 0; i < slotCount; i++) teams.push(i % 2 === 0 ? "blue" : "red");
     } else {
-      for (let i = 0; i < playerCount; i++) {
+      for (let i = 0; i < slotCount; i++) {
         const tb = readBits(1);
         if (tb === null) return null;
         teams.push(tb === 1 ? "red" : "blue");
@@ -8120,14 +8125,14 @@ const GOA2_QR_DECODE = (() => {
     const pickedIds = [];
     const candLists = [];
     if (allLocked) {
-      for (let i = 0; i < playerCount; i++) {
+      for (let i = 0; i < slotCount; i++) {
         const hid = heroByIdx(readBits(5));
         if (!hid) return null;
         pickedIds.push(hid);
         candLists.push([]);
       }
     } else {
-      for (let i = 0; i < playerCount; i++) {
+      for (let i = 0; i < slotCount; i++) {
         const isP = readBits(1);
         if (isP === null) return null;
         if (isP === 1) {
@@ -8152,13 +8157,13 @@ const GOA2_QR_DECODE = (() => {
 
     const hOverrides = [];
     if (hasHandicap) {
-      for (let i = 0; i < playerCount; i++) {
+      for (let i = 0; i < slotCount; i++) {
         const hv = readBits(2);
         if (hv === null || hv > 2) return null;
         hOverrides.push(hv === 1 ? true : (hv === 2 ? false : null));
       }
     } else {
-      for (let i = 0; i < playerCount; i++) hOverrides.push(null);
+      for (let i = 0; i < slotCount; i++) hOverrides.push(null);
     }
 
     const payloadBitsEnd = pos;
@@ -8175,7 +8180,7 @@ const GOA2_QR_DECODE = (() => {
     }
 
     const players = [];
-    for (let i = 0; i < playerCount; i++) {
+    for (let i = 0; i < slotCount; i++) {
       const cn = typeof customNames[i] === "string" && customNames[i].trim() ? customNames[i].trim() : `${tr("playerWord")} ${i + 1}`;
       players.push({
         id: i + 1,
@@ -8184,7 +8189,9 @@ const GOA2_QR_DECODE = (() => {
         candidates: candLists[i],
         pickedId: pickedIds[i],
         locked: !!pickedIds[i],
-        handicapOverride: hOverrides[i]
+        handicapOverride: hOverrides[i],
+        // 3-player: the double-control player's 2nd hero uses the gold H card
+        defaultH: playerCount === 3 && i === 3
       });
     }
 
