@@ -69,8 +69,9 @@
   }
 
   @media (display-mode: standalone) {
-    .top-header { padding-top: calc(8px + max(env(safe-area-inset-top, 0px), 50px)); }
+    .top-header { padding-top: calc(8px + max(env(safe-area-inset-top, 0px), 54px)); }
   }
+  html.standalone .top-header { padding-top: calc(8px + max(env(safe-area-inset-top, 0px), 54px)); }
 
   .header-row-1 {
     display: flex;
@@ -8594,6 +8595,9 @@ const GOA2_QR_DECODE = (() => {
 
   const importedOnBoot = tryImportFromHash();
 
+  if (window.navigator.standalone || window.matchMedia("(display-mode: standalone)").matches) {
+    document.documentElement.classList.add("standalone");
+  }
   document.getElementById("soundBtn").textContent = state.soundOn ? "🔊" : "🔇";
   document.getElementById("soundBtn").classList.toggle("on", state.soundOn);
   applyLanguage();
